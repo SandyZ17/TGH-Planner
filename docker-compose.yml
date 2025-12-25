@@ -1,0 +1,14 @@
+services:
+  tgh-planner-ros1:
+    image: tgh_planner:dev
+    container_name: tgh-planner-ros1
+    environment:
+      - DISPLAY=${DISPLAY}
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+    tty: true
+    stdin_open: true
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - .:/catkin_ws/src/TGH-Planner:rw
+    runtime: nvidia

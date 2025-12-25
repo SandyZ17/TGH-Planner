@@ -37,6 +37,8 @@
   <arg name="u_w_num"/>
   <arg name="odometry_topic"/>
   <arg name="world_name"/>
+  <arg name="gui" default="false"/>
+  <arg name="headless" default="true"/>
 
   <arg name="offset_gazebo_world_x" default="0"/>
   <arg name="offset_gazebo_world_y" default="0"/>
@@ -71,6 +73,8 @@
     <arg name="odom_name" value="$(arg used_odom_name)"/>
     <arg name="sim_pose" value="$(arg sim_pose)"/>
     <arg name="world_file" value="$(arg world_name)"/>
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="headless" value="$(arg headless)"/>
   </include>
 
 </launch>

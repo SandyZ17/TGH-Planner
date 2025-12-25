@@ -1,10 +1,11 @@
 <launch>
-  <arg name="FilePath" value="/home/bhrqhb/catkin_TGH_new/src/TGH_Planner/"/>
-  
+  <arg name="FilePath" value="/catkin_ws/src/TGH-Planner/"/>
   <!-- use_teb表示mpc输出的指令是cmd_vel类型的 -->
   <arg name="Diff_Model" default="false"/>
   <arg name="B_Spline_LocalPlanner" default = "false"/>
   <arg name="sim_pose" default="false"/>
+  <arg name="gui" default="true"/>
+  <arg name="headless" default="true"/>
 
   <!--offset_gazebo_world用来校正gazebo的原点和本算法world坐标系的原点-->
   <!-- 在sim_pose = false时，-offset_gazebo_world_x = 小车在rviz下真正初始位置，在gazebo里面一定是原点 -->
@@ -136,6 +137,8 @@
     <arg name="offset_gazebo_world_x" value="$(arg offset_gazebo_world_x)"/>
     <arg name="offset_gazebo_world_y" value="$(arg offset_gazebo_world_y)"/>
     <arg name="offset_gazebo_world_z" value="0"/>
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="headless" value="$(arg headless)"/>
   </include>
 
   <group unless="$(arg sim_pose)">

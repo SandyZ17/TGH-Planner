@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 2.8.3)
 project(bspline_opt)
 
 find_package(Eigen3 REQUIRED)
-find_package(PCL 1.7 REQUIRED)
+find_package(PCL 1.10 REQUIRED)
 # find_package(glog REQUIRED)
 
 find_package(catkin REQUIRED COMPONENTS

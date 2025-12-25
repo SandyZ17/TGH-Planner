@@ -5,9 +5,9 @@
           "includePath": [
               "${workspaceFolder}/**",
               "/usr/include/eigen3",
-              "/usr/include/pcl-1.10",
-              "/usr/include/opencv4"
-              ,"/opt/ros/noetic/include/**"
+              "/usr/include/pcl-1.12",
+              "/usr/include/opencv4",
+              "/opt/ros/humble/include/**"
           ],
           "defines": [],
           "compilerPath": "/usr/bin/gcc",

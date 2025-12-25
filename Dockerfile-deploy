@@ -1,0 +1,70 @@
+FROM vpd:ros-noetic-base-focal
+
+# Avoid interactive apt prompts in container builds.
+ENV DEBIAN_FRONTEND=noninteractive
+SHELL ["/bin/bash", "-c"]
+
+# System and ROS dependencies required by the project.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    cmake \
+    git \
+    unzip \
+    ros-noetic-navigation \
+    ros-noetic-gazebo-* \
+    ros-noetic-gazebo-ros-control* \
+    ros-noetic-controller-* \
+    ros-noetic-tf2-* \
+    ros-noetic-octomap-* \
+    ros-noetic-velodyne-* \
+    ros-noetic-pointgrey-camera-description \
+    ros-noetic-twist-mux \
+    ros-noetic-teleop-twist-joy \
+    ros-noetic-lms1xx \
+    ros-noetic-interactive-marker-twist-server \
+    ros-noetic-joint-state-publisher \
+    libgoogle-glog-dev \
+    libignition-common3-graphics-dev \
+    libignition-common3-profiler-dev \
+    python3-tk \
+    xterm \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy the workspace into the container.
+WORKDIR /catkin_ws/src
+COPY . /catkin_ws/src/TGH-Planner
+
+# Placeholder for Gazebo models (README suggests mounting or copying models here).
+RUN mkdir -p /root/.gazebo/models
+
+# Unpack bundled third-party sources archive.
+RUN unzip -q /catkin_ws/src/TGH-Planner/3rd.zip -d /opt/third 
+
+# Build OSQP, OSQP-Eigen, and NLOpt from bundled archives.
+RUN mkdir -p /opt/third/osqp /opt/third/osqp-eigen /opt/third/nlopt \
+    && tar -xf /catkin_ws/src/TGH-Planner/3rd/osqp-v0.6.3-src.tar.gz -C /opt/third/osqp \
+    && unzip -q /catkin_ws/src/TGH-Planner/3rd/osqp-eigen-0.8.1.zip -d /opt/third/osqp-eigen \
+    && tar -xf /catkin_ws/src/TGH-Planner/3rd/nlopt-2.7.1.tar.gz -C /opt/third/nlopt \
+    && cd /opt/third/osqp \
+    && mkdir -p build && cd build && cmake .. && make -j"$(nproc)" && make install \
+    && cd /opt/third/osqp-eigen/osqp-eigen-0.8.1 \
+    && mkdir -p build && cd build && cmake .. && make -j"$(nproc)" && make install \
+    && cd /opt/third/nlopt/nlopt-2.7.1 \
+    && mkdir -p build && cd build && cmake .. && make -j"$(nproc)" && make install \
+    && rm -rf /opt/third/osqp /opt/third/osqp-eigen /opt/third/nlopt
+
+# Normalize hard-coded path in launch file to match container layout.
+RUN sed -i 's|/home/bhrqhb/catkin_TGH_new/src/TGH_Planner/|/catkin_ws/src/TGH-Planner/|' \
+    /catkin_ws/src/TGH-Planner/TGH_Planner/plan_manage/launch/kino_replan.launch
+
+WORKDIR /catkin_ws
+# Build order: dynavoro -> plan_env -> bspline, then full workspace.
+RUN source /opt/ros/noetic/setup.bash \
+    && catkin_make -DCATKIN_WHITELIST_PACKAGES=dynavoro \
+    && catkin_make -DCATKIN_WHITELIST_PACKAGES=plan_env \
+    && catkin_make -DCATKIN_WHITELIST_PACKAGES=bspline 
+#
+RUN source /opt/ros/noetic/setup.bash \
+    && catkin_make -DCATKIN_WHITELIST_PACKAGES=
+
+CMD ["/bin/bash"]

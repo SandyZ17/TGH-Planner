@@ -58,13 +58,13 @@ void DynamicVoronoi::initializeEmpty(int _sizeX, int _sizeY, bool initGridMap)
 
   sizeX = _sizeX;
   sizeY = _sizeY;
-  data = new dataCell*[sizeX];
+  data = new dataCell *[sizeX];
   for (int x = 0; x < sizeX; ++x)
     data[x] = new dataCell[sizeY];
 
   if (initGridMap)
   {
-    gridMap = new bool*[sizeX];
+    gridMap = new bool *[sizeX];
     for (int x = 0; x < sizeX; ++x)
       gridMap[x] = new bool[sizeY];
     allocatedGridMap = true;
@@ -91,7 +91,7 @@ void DynamicVoronoi::initializeEmpty(int _sizeX, int _sizeY, bool initGridMap)
   }
 }
 
-void DynamicVoronoi::initializeMap(int _sizeX, int _sizeY, bool** _gridMap)
+void DynamicVoronoi::initializeMap(int _sizeX, int _sizeY, bool **_gridMap)
 {
   gridMap = _gridMap;
   initializeEmpty(_sizeX, _sizeY, false);
@@ -180,7 +180,7 @@ void DynamicVoronoi::removeObstacle(int x, int y)
   data[x][y] = c;
 }
 
-void DynamicVoronoi::exchangeObstacles(std::vector<INTPOINT>& points)
+void DynamicVoronoi::exchangeObstacles(std::vector<INTPOINT> &points)
 {
   for (unsigned int i = 0; i < lastObstacles.size(); ++i)
   {
@@ -361,9 +361,8 @@ int DynamicVoronoi::getObstacleY(int x, int y) const
 
 Eigen::Vector2i DynamicVoronoi::getObstacle(int x, int y) const
 {
-    return Eigen::Vector2i(data[x][y].obstX, data[x][y].obstY);
+  return Eigen::Vector2i(data[x][y].obstX, data[x][y].obstY);
 }
-
 
 bool DynamicVoronoi::isVoronoi(int x, int y) const
 {
@@ -379,9 +378,9 @@ bool DynamicVoronoi::isVoronoiWithDisThr(int x, int y, float disThreSq) const
 bool DynamicVoronoi::isVoronoiWithDisThr(int x, int y, float disThreSqLow, float disThreSqHigh) const
 {
   dataCell c = data[x][y];
-  return ((c.voronoi == free || c.voronoi == voronoiKeep) && 
-           c.sqdist < disThreSqHigh + 1e-4 && 
-           c.sqdist > disThreSqLow - 1e-4);
+  return ((c.voronoi == free || c.voronoi == voronoiKeep) &&
+          c.sqdist < disThreSqHigh + 1e-4 &&
+          c.sqdist > disThreSqLow - 1e-4);
 }
 
 bool DynamicVoronoi::isVoronoiAlternative(int x, int y) const
@@ -423,7 +422,7 @@ void DynamicVoronoi::commitAndColorize(bool updateRealDist)
     dataCell c = data[x][y];
 
     if (isOccupied(x, y, c) == true)
-      continue;  // obstacle was removed and reinserted
+      continue; // obstacle was removed and reinserted
     open.push(0, INTPOINT(x, y));
     if (updateRealDist)
       c.dist = INFINITY;
@@ -435,7 +434,7 @@ void DynamicVoronoi::commitAndColorize(bool updateRealDist)
   addList.clear();
 }
 
-void DynamicVoronoi::checkVoro(int x, int y, int nx, int ny, dataCell& c, dataCell& nc)
+void DynamicVoronoi::checkVoro(int x, int y, int nx, int ny, dataCell &c, dataCell &nc)
 {
   if ((c.sqdist > 1 || nc.sqdist > 1) && nc.obstX != invalidObstData)
   {
@@ -480,7 +479,7 @@ void DynamicVoronoi::checkVoro(int x, int y, int nx, int ny, dataCell& c, dataCe
   }
 }
 
-void DynamicVoronoi::reviveVoroNeighbors(int& x, int& y)
+void DynamicVoronoi::reviveVoroNeighbors(int &x, int &y)
 {
   for (int dx = -1; dx <= 1; ++dx)
   {
@@ -511,16 +510,16 @@ bool DynamicVoronoi::isOccupied(int x, int y) const
   return (c.obstX == x && c.obstY == y);
 }
 
-bool DynamicVoronoi::isOccupied(int& x, int& y, dataCell& c)
+bool DynamicVoronoi::isOccupied(int &x, int &y, dataCell &c)
 {
   return (c.obstX == x && c.obstY == y);
 }
 
-void DynamicVoronoi::visualize(const char* filename)
+void DynamicVoronoi::visualize(const char *filename)
 {
   // write ppm files
 
-  FILE* F = fopen(filename, "w");
+  FILE *F = fopen(filename, "w");
   if (!F)
   {
     std::cerr << "could not open 'result.pgm' for writing!\n";
@@ -534,8 +533,7 @@ void DynamicVoronoi::visualize(const char* filename)
     for (int x = 0; x < sizeX; ++x)
     {
       unsigned char c = 0;
-      if (alternativeDiagram != NULL && (alternativeDiagram[x][y] == free 
-          || alternativeDiagram[x][y] == voronoiKeep || alternativeDiagram[x][y] == voronoiVertex))
+      if (alternativeDiagram != NULL && (alternativeDiagram[x][y] == free || alternativeDiagram[x][y] == voronoiKeep || alternativeDiagram[x][y] == voronoiVertex))
       {
         fputc(255, F);
         fputc(0, F);
@@ -570,24 +568,27 @@ void DynamicVoronoi::visualize(const char* filename)
   fclose(F);
 }
 
-std::vector<INTPOINT> DynamicVoronoi::getAllPruneQueuePoints() {
-    std::vector<INTPOINT> points;
-    auto pruneQueue_tmp = pruneQueue;
-    while (!pruneQueue_tmp.empty()) {
-        points.push_back(pruneQueue_tmp.front());
-        pruneQueue_tmp.pop();
-    }
-    return points;
+std::vector<INTPOINT> DynamicVoronoi::getAllPruneQueuePoints()
+{
+  std::vector<INTPOINT> points;
+  auto pruneQueue_tmp = pruneQueue;
+  while (!pruneQueue_tmp.empty())
+  {
+    points.push_back(pruneQueue_tmp.front());
+    pruneQueue_tmp.pop();
+  }
+  return points;
 }
 
-std::vector<INTPOINT> DynamicVoronoi::getAllSortedPruneQueuePoints(){
-    std::vector<INTPOINT> points;
-    auto sortedPruneQueue_tmp = sortedPruneQueue;
-    while (!sortedPruneQueue_tmp.empty()) {
-        points.push_back(sortedPruneQueue_tmp.pop());
-    }
-    return points;
-
+std::vector<INTPOINT> DynamicVoronoi::getAllSortedPruneQueuePoints()
+{
+  std::vector<INTPOINT> points;
+  auto sortedPruneQueue_tmp = sortedPruneQueue;
+  while (!sortedPruneQueue_tmp.empty())
+  {
+    points.push_back(sortedPruneQueue_tmp.pop());
+  }
+  return points;
 }
 
 // occupied，在这里既表示明确的障碍物，也表示当前次更新的波前中的中止点？
@@ -668,7 +669,8 @@ void DynamicVoronoi::prune()
   }
   for (int i = 1; i < sizeX - 1; ++i)
     for (int j = 1; j < sizeY - 1; ++j)
-      if (isVoronoi(i, j)) {
+      if (isVoronoi(i, j))
+      {
         data[i][j].voronoi = freeQueued;
         sortedPruneQueue.push(data[i][j].sqdist, INTPOINT(i, j));
       }
@@ -681,7 +683,7 @@ void DynamicVoronoi::prune()
     dataCell c = data[p.x][p.y];
     int v = c.voronoi;
     if (v != freeQueued && v != voronoiRetry)
-    {  // || v>free || v==voronoiPrune || v==voronoiKeep) {
+    { // || v>free || v==voronoiPrune || v==voronoiKeep) {
       //      assert(v!=retry);
       continue;
     }
@@ -692,7 +694,7 @@ void DynamicVoronoi::prune()
     else if (r == keep)
       c.voronoi = voronoiKeep;
     else
-    {  // r==retry
+    { // r==retry
       c.voronoi = voronoiRetry;
       //      printf("RETRY %d %d\n", x, sizeY-1-y);
       pruneQueue.push(p);
@@ -716,7 +718,7 @@ void DynamicVoronoi::updateAlternativePrunedDiagram()
 {
   if (alternativeDiagram == NULL)
   {
-    alternativeDiagram = new int*[sizeX];
+    alternativeDiagram = new int *[sizeX];
     for (int x = 0; x < sizeX; ++x)
     {
       alternativeDiagram[x] = new int[sizeY];
@@ -730,7 +732,7 @@ void DynamicVoronoi::updateAlternativePrunedDiagram()
   {
     for (int y = 1; y < sizeY - 1; ++y)
     {
-      dataCell& c = data[x][y];
+      dataCell &c = data[x][y];
       alternativeDiagram[x][y] = c.voronoi;
       if (c.voronoi <= free)
       {
@@ -783,7 +785,7 @@ void DynamicVoronoi::updateAlternativePrunedDiagram()
     }
     else
     {
-      if(alternativeDiagram[p.x][p.y] != voronoiVertex)
+      if (alternativeDiagram[p.x][p.y] != voronoiVertex)
       {
         alternativeDiagram[p.x][p.y] = voronoiKeep;
       }
@@ -798,7 +800,8 @@ void DynamicVoronoi::updateAlternativePrunedDiagram()
 
     if (isVoronoiAlternative(p.x, p.y) && getNumVoronoiNeighborsAlternative(p.x, p.y) == 1)
     {
-      if(alternativeDiagram[p.x][p.y] == voronoiVertex) continue;
+      if (alternativeDiagram[p.x][p.y] == voronoiVertex)
+        continue;
 
       alternativeDiagram[p.x][p.y] = voronoiPrune;
 

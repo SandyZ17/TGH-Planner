@@ -2,13 +2,14 @@
 
 using namespace DynaVoro;
 
-int main(int argc, char** argv) {
-    ros::init(argc, argv, "frame_map_node");
-    ros::NodeHandle nh("~");
+int main(int argc, char **argv)
+{
+  ros::init(argc, argv, "frame_map_node");
+  ros::NodeHandle nh("~");
 
-    VoronoiLayer voronoilayer(nh);
+  VoronoiLayer voronoilayer(nh);
 
-    ros::spin();
+  ros::spin();
 
-    return 0;
+  return 0;
 }
